@@ -1,0 +1,93 @@
+@* 
+    NOTE: nopCommerce 4.90'da TopMenu ViewComponent, MainMenu ViewComponent ile değiştirildi.
+    Bu view artık _Root.cshtml tarafından çağrılmamaktadır (MainMenu kullanılmaktadır).
+    Derleme hatalarını önlemek için yeni MenuModel API'si kullanılacak şekilde güncellendi.
+*@
+@model MenuModel
+
+@using Nop.Core.Domain.Menus
+
+@{
+    void RenderMenuItems(List<MenuItemModel> items, string ulClass = "")
+    {
+        if (items == null || !items.Any())
+            return;
+    }
+}
+
+<ul class="top-menu notmobile @Model.CssClass">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+            <a href="@item.Url">@item.Title</a>
+            @if (item.ChildrenItems.Any())
+            {
+                <div class="sublist-toggle"></div>
+                <ul class="sublist first-level">
+                    @foreach (var child in item.ChildrenItems)
+                    {
+                        <li>
+                            <a href="@child.Url">@child.Title</a>
+                            @if (child.ChildrenItems.Any())
+                            {
+                                <div class="sublist-toggle"></div>
+                                <ul class="sublist">
+                                    @foreach (var grandChild in child.ChildrenItems)
+                                    {
+                                        <li><a href="@grandChild.Url">@grandChild.Title</a></li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>
+
+@{
+    var responsiveMenuTitle = Model.Name;
+}
+<div class="menu-toggle">@responsiveMenuTitle</div>
+<ul class="top-menu mobile @Model.CssClass">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+            <a href="@item.Url">@item.Title</a>
+            @if (item.ChildrenItems.Any())
+            {
+                <div class="sublist-toggle"></div>
+                <ul class="sublist first-level">
+                    @foreach (var child in item.ChildrenItems)
+                    {
+                        <li>
+                            <a href="@child.Url">@child.Title</a>
+                            @if (child.ChildrenItems.Any())
+                            {
+                                <div class="sublist-toggle"></div>
+                                <ul class="sublist">
+                                    @foreach (var grandChild in child.ChildrenItems)
+                                    {
+                                        <li><a href="@grandChild.Url">@grandChild.Title</a></li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>
+
+<script asp-location="Footer">
+    $(document).ready(function () {
+        $('.menu-toggle').on('click', function () {
+            $(this).siblings('.top-menu.mobile').slideToggle('slow');
+        });
+        $('.top-menu.mobile .sublist-toggle').on('click', function () {
+            $(this).siblings('.sublist').slideToggle('slow');
+        });
+    });
+</script>
